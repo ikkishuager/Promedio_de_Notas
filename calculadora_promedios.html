@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Libro de Calificaciones — Promedio Ponderado</title>
+
+<!--
+  PASO 1: Cuando tengas tu cuenta de Google AdSense aprobada,
+  descomenta la siguiente línea y reemplaza TU-ID-DE-CLIENTE
+  por el que te entrega AdSense (formato: ca-pub-XXXXXXXXXXXXXXXX)
+
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=TU-ID-DE-CLIENTE" crossorigin="anonymous"></script>
+-->
+
+<style>
+  :root{
+    --navy: #16233d;
+    --navy-deep: #0d1526;
+    --paper: #f3ecd9;
+    --paper-line: #d9cdaa;
+    --gold: #b8912f;
+    --ink-red: #9c2b2b;
+    --ink-black: #262117;
+    --muted: #7a715a;
+  }
+
+  *{ box-sizing: border-box; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 20% 10%, #1c2c4a 0%, var(--navy) 45%, var(--navy-deep) 100%);
+    font-family: 'Iowan Old Style','Palatino Linotype', Georgia, serif;
+    color: var(--ink-black);
+    display:flex;
+    justify-content:center;
+    padding: 32px 16px 60px;
+  }
+
+  .ledger{
+    width:100%;
+    max-width: 720px;
+    background: var(--paper);
+    background-image:
+      repeating-linear-gradient(
+        var(--paper) 0px, var(--paper) 37px,
+        var(--paper-line) 38px
+      );
+    background-position: 0 92px;
+    border-radius: 4px;
+    box-shadow: 0 30px 60px rgba(0,0,0,0.45), 0 0 0 1px rgba(0,0,0,0.15);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .ledger::before{
+    /* left margin rule, like a ledger book */
+    content:"";
+    position:absolute;
+    top:0; bottom:0; left: 56px;
+    width:2px;
+    background: var(--ink-red);
+    opacity:0.35;
+  }
+
+  header{
+    padding: 34px 40px 22px 72px;
+    border-bottom: 2px solid var(--navy);
+    position:relative;
+  }
+
+  .eyebrow{
+    font-family: 'Courier New', monospace;
+    letter-spacing: 3px;
+    font-size: 11px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 0 0 6px;
+  }
+
+  h1{
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: 700;
+    font-size: 30px;
+    margin: 0;
+    color: var(--navy);
+    letter-spacing: 0.3px;
+  }
+
+  .subtitle{
+    font-size: 14px;
+    color: var(--muted);
+    margin: 8px 0 0;
+    font-style: italic;
+  }
+
+  .rows{
+    padding: 10px 40px 0 72px;
+  }
+
+  .row{
+    display:grid;
+    grid-template-columns: 34px 1fr 108px 108px 30px;
+    align-items:center;
+    gap: 10px;
+    height: 38px;
+  }
+
+  .row .num{
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  .row input[type=text]{
+    font-family: inherit;
+    font-size: 15px;
+    background: transparent;
+    border: none;
+    border-bottom: 1px dotted transparent;
+    color: var(--ink-black);
+    padding: 4px 2px;
+    width: 100%;
+  }
+  .row input[type=text]:focus{ outline:none; border-bottom-color: var(--ink-red); }
+
+  .row input[type=number]{
+    font-family: 'Courier New', monospace;
+    font-size: 15px;
+    background: rgba(255,255,255,0.35);
+    border: none;
+    border-bottom: 1px solid var(--paper-line);
+    padding: 4px 6px;
+    width: 100%;
+    text-align: right;
+    color: var(--navy);
+  }
+  .row input[type=number]:focus{ outline:none; border-bottom: 1px solid var(--ink-red); background: #fff; }
+
+  .row .pct::after{ content:"%"; }
+
+  .del-btn{
+    background:none;
+    border:none;
+    color: var(--ink-red);
+    font-size: 18px;
+    cursor:pointer;
+    opacity: 0.55;
+    line-height:1;
+  }
+  .del-btn:hover{ opacity: 1; }
+
+  .col-labels{
+    display:grid;
+    grid-template-columns: 34px 1fr 108px 108px 30px;
+    gap:10px;
+    padding: 6px 40px 4px 72px;
+    font-family: 'Courier New', monospace;
+    font-size: 10.5px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .actions{
+    padding: 14px 40px 6px 72px;
+  }
+
+  .add-row{
+    background:none;
+    border: 1px dashed var(--muted);
+    color: var(--navy);
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    padding: 7px 14px;
+    border-radius: 3px;
+    cursor:pointer;
+  }
+  .add-row:hover{ border-color: var(--navy); background: rgba(184,145,47,0.08); }
+
+  .footer{
+    padding: 18px 40px 36px 72px;
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+
+  .weight-status{
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .weight-status.warn{ color: var(--ink-red); font-weight:bold; }
+  .weight-status.ok{ color: #3a6b3a; font-weight:bold; }
+
+  .calc-btn{
+    background: var(--navy);
+    color: var(--paper);
+    border: none;
+    font-family: Georgia, serif;
+    font-size: 15px;
+    letter-spacing: 0.5px;
+    padding: 12px 26px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: transform .15s ease, background .15s ease;
+  }
+  .calc-btn:hover{ background: #223357; transform: translateY(-1px); }
+  .calc-btn:active{ transform: translateY(0); }
+
+  .result-wrap{
+    display:flex;
+    justify-content:center;
+    padding: 4px 40px 44px;
+  }
+
+  .stamp{
+    width: 168px;
+    height: 168px;
+    border-radius: 50%;
+    border: 3px solid var(--ink-red);
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    color: var(--ink-red);
+    transform: scale(0.4) rotate(-14deg);
+    opacity: 0;
+    transition: transform .45s cubic-bezier(.2,1.4,.4,1), opacity .3s ease;
+    position: relative;
+  }
+  .stamp::before{
+    content:"";
+    position:absolute;
+    inset: 8px;
+    border-radius: 50%;
+    border: 1px solid var(--ink-red);
+  }
+  .stamp.show{
+    transform: scale(1) rotate(-8deg);
+    opacity: 0.92;
+  }
+  .stamp .label{
+    font-family: 'Courier New', monospace;
+    font-size: 10.5px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .stamp .value{
+    font-family: Georgia, serif;
+    font-weight: 700;
+    font-size: 42px;
+    line-height: 1;
+  }
+  .stamp .tag{
+    font-family: 'Courier New', monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    margin-top: 6px;
+    text-transform: uppercase;
+  }
+
+  .ad-slot{
+    padding: 10px 40px;
+    display:flex;
+    justify-content:center;
+  }
+  .ad-slot .ad-inner{
+    width:100%;
+    max-width: 640px;
+    min-height: 90px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border: 1px dashed var(--paper-line);
+    border-radius: 3px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: rgba(255,255,255,0.25);
+  }
+
+  @media (max-width: 520px){
+    .ad-slot{ padding: 8px 18px; }
+    header{ padding: 28px 18px 18px 46px; }
+    .rows{ padding: 10px 18px 0 46px; }
+    .col-labels{ padding: 6px 18px 4px 46px; }
+    .actions{ padding: 14px 18px 6px 46px; }
+    .footer{ padding: 18px 18px 30px 46px; }
+    .row{ grid-template-columns: 20px 1fr 78px 78px 24px; gap:6px; }
+    .col-labels{ grid-template-columns: 20px 1fr 78px 78px 24px; gap:6px; }
+    h1{ font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="ledger">
+
+  <header>
+    <p class="eyebrow">Libro de Calificaciones</p>
+    <h1>Promedio Ponderado</h1>
+    <p class="subtitle">Registra cada evaluación con su porcentaje. La suma debe llegar a 100%.</p>
+  </header>
+
+  <!-- ESPACIO DE ANUNCIO (superior)
+    PASO 2: Cuando crees el bloque de anuncio en tu panel de AdSense,
+    reemplaza el div de abajo por el <ins class="adsbygoogle">...</ins>
+    que ellos te den, y descomenta la línea con adsbygoogle.push({});
+  -->
+  <div class="ad-slot" id="adSlotTop">
+    <div class="ad-inner">espacio publicitario</div>
+    <!--
+    <ins class="adsbygoogle"
+         style="display:block; width:100%; max-width:640px; min-height:90px"
+         data-ad-client="TU-ID-DE-CLIENTE"
+         data-ad-slot="TU-ID-DE-BLOQUE"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    -->
+  </div>
+
+  <div class="col-labels">
+    <span></span>
+    <span>Evaluación</span>
+    <span>Nota</span>
+    <span>Porcentaje</span>
+    <span></span>
+  </div>
+
+  <div class="rows" id="rows"></div>
+
+  <div class="actions">
+    <button class="add-row" id="addRow" type="button">+ agregar evaluación</button>
+  </div>
+
+  <div class="footer">
+    <span class="weight-status" id="weightStatus">Suma de porcentajes: 0%</span>
+    <button class="calc-btn" id="calcBtn" type="button">Calcular promedio</button>
+  </div>
+
+  <div class="result-wrap">
+    <div class="stamp" id="stamp">
+      <span class="label">Promedio final</span>
+      <span class="value" id="stampValue">—</span>
+      <span class="tag" id="stampTag">pendiente</span>
+    </div>
+  </div>
+
+  <!-- ESPACIO DE ANUNCIO (inferior) -->
+  <div class="ad-slot" id="adSlotBottom">
+    <div class="ad-inner">espacio publicitario</div>
+    <!--
+    <ins class="adsbygoogle"
+         style="display:block; width:100%; max-width:640px; min-height:90px"
+         data-ad-client="TU-ID-DE-CLIENTE"
+         data-ad-slot="OTRO-ID-DE-BLOQUE"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    -->
+  </div>
+
+</div>
+
+<script>
+  const rowsEl = document.getElementById('rows');
+  const addRowBtn = document.getElementById('addRow');
+  const calcBtn = document.getElementById('calcBtn');
+  const weightStatus = document.getElementById('weightStatus');
+  const stamp = document.getElementById('stamp');
+  const stampValue = document.getElementById('stampValue');
+  const stampTag = document.getElementById('stampTag');
+
+  let count = 0;
+
+  function makeRow(name, nota, peso){
+    count++;
+    const row = document.createElement('div');
+    row.className = 'row';
+    row.innerHTML = `
+      <span class="num">${String(count).padStart(2,'0')}</span>
+      <input type="text" class="name" placeholder="Evaluación ${count}" value="${name || ''}">
+      <input type="number" class="nota" placeholder="0.0" step="0.1" min="0" value="${nota ?? ''}">
+      <input type="number" class="peso pct" placeholder="0" step="1" min="0" max="100" value="${peso ?? ''}">
+      <button class="del-btn" title="Eliminar">×</button>
+    `;
+    row.querySelector('.del-btn').addEventListener('click', () => {
+      row.remove();
+      renumber();
+      updateWeightStatus();
+    });
+    row.querySelectorAll('input').forEach(inp => {
+      inp.addEventListener('input', updateWeightStatus);
+    });
+    rowsEl.appendChild(row);
+    updateWeightStatus();
+  }
+
+  function renumber(){
+    [...rowsEl.querySelectorAll('.row')].forEach((row, i) => {
+      row.querySelector('.num').textContent = String(i+1).padStart(2,'0');
+    });
+    count = rowsEl.querySelectorAll('.row').length;
+  }
+
+  function updateWeightStatus(){
+    const pesos = [...rowsEl.querySelectorAll('.peso')].map(i => parseFloat(i.value) || 0);
+    const suma = pesos.reduce((a,b) => a+b, 0);
+    weightStatus.textContent = `Suma de porcentajes: ${suma}%`;
+    weightStatus.className = 'weight-status' + (suma === 100 ? ' ok' : (suma > 100 ? ' warn' : ''));
+  }
+
+  addRowBtn.addEventListener('click', () => makeRow());
+
+  calcBtn.addEventListener('click', () => {
+    const rows = [...rowsEl.querySelectorAll('.row')];
+    if(rows.length === 0){
+      alert('Agrega al menos una evaluación.');
+      return;
+    }
+    let notas = [], pesos = [];
+    let valido = true;
+
+    rows.forEach(row => {
+      const nota = parseFloat(row.querySelector('.nota').value);
+      const peso = parseFloat(row.querySelector('.peso').value);
+      if(isNaN(nota) || isNaN(peso)){
+        valido = false;
+        return;
+      }
+      notas.push(nota);
+      pesos.push(peso);
+    });
+
+    if(!valido){
+      alert('Completa la nota y el porcentaje de todas las evaluaciones.');
+      return;
+    }
+
+    let sumaPesos = pesos.reduce((a,b) => a+b, 0);
+
+    if(sumaPesos === 0){
+      alert('La suma de los porcentajes no puede ser 0%.');
+      return;
+    }
+
+    // Si no suma 100, se normaliza proporcionalmente
+    let pesosFinales = pesos;
+    if(Math.abs(sumaPesos - 100) > 0.001){
+      const factor = 100 / sumaPesos;
+      pesosFinales = pesos.map(p => p * factor);
+    }
+
+    let promedio = 0;
+    notas.forEach((nota, i) => {
+      promedio += nota * (pesosFinales[i] / 100);
+    });
+
+    stampValue.textContent = promedio.toFixed(2);
+    stampTag.textContent = promedio >= 4.0 ? 'aprobado' : 'reprobado';
+    stamp.style.color = promedio >= 4.0 ? '#3a6b3a' : '#9c2b2b';
+    stamp.style.borderColor = promedio >= 4.0 ? '#3a6b3a' : '#9c2b2b';
+    stampValue.style.color = stamp.style.color;
+    stampTag.style.color = stamp.style.color;
+
+    stamp.classList.remove('show');
+    void stamp.offsetWidth; // reinicia animación
+    stamp.classList.add('show');
+  });
+
+  // Filas iniciales de ejemplo
+  makeRow('', '', '');
+  makeRow('', '', '');
+  makeRow('', '', '');
+</script>
+
+</body>
+</html>
