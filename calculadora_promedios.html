@@ -3,15 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <title>Libro de Calificaciones — Promedio Ponderado</title>
-
-<!--
-  PASO 1: Cuando tengas tu cuenta de Google AdSense aprobada,
-  descomenta la siguiente línea y reemplaza TU-ID-DE-CLIENTE
-  por el que te entrega AdSense (formato: ca-pub-XXXXXXXXXXXXXXXX)
-
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=TU-ID-DE-CLIENTE" crossorigin="anonymous"></script>
--->
-
 <style>
   :root{
     --navy: #16233d;
@@ -264,30 +255,7 @@
     text-transform: uppercase;
   }
 
-  .ad-slot{
-    padding: 10px 40px;
-    display:flex;
-    justify-content:center;
-  }
-  .ad-slot .ad-inner{
-    width:100%;
-    max-width: 640px;
-    min-height: 90px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    border: 1px dashed var(--paper-line);
-    border-radius: 3px;
-    font-family: 'Courier New', monospace;
-    font-size: 11px;
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    color: var(--muted);
-    background: rgba(255,255,255,0.25);
-  }
-
   @media (max-width: 520px){
-    .ad-slot{ padding: 8px 18px; }
     header{ padding: 28px 18px 18px 46px; }
     .rows{ padding: 10px 18px 0 46px; }
     .col-labels{ padding: 6px 18px 4px 46px; }
@@ -308,24 +276,6 @@
     <h1>Promedio Ponderado</h1>
     <p class="subtitle">Registra cada evaluación con su porcentaje. La suma debe llegar a 100%.</p>
   </header>
-
-  <!-- ESPACIO DE ANUNCIO (superior)
-    PASO 2: Cuando crees el bloque de anuncio en tu panel de AdSense,
-    reemplaza el div de abajo por el <ins class="adsbygoogle">...</ins>
-    que ellos te den, y descomenta la línea con adsbygoogle.push({});
-  -->
-  <div class="ad-slot" id="adSlotTop">
-    <div class="ad-inner">espacio publicitario</div>
-    <!--
-    <ins class="adsbygoogle"
-         style="display:block; width:100%; max-width:640px; min-height:90px"
-         data-ad-client="TU-ID-DE-CLIENTE"
-         data-ad-slot="TU-ID-DE-BLOQUE"
-         data-ad-format="auto"
-         data-full-width-responsive="true"></ins>
-    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-    -->
-  </div>
 
   <div class="col-labels">
     <span></span>
@@ -352,20 +302,6 @@
       <span class="value" id="stampValue">—</span>
       <span class="tag" id="stampTag">pendiente</span>
     </div>
-  </div>
-
-  <!-- ESPACIO DE ANUNCIO (inferior) -->
-  <div class="ad-slot" id="adSlotBottom">
-    <div class="ad-inner">espacio publicitario</div>
-    <!--
-    <ins class="adsbygoogle"
-         style="display:block; width:100%; max-width:640px; min-height:90px"
-         data-ad-client="TU-ID-DE-CLIENTE"
-         data-ad-slot="OTRO-ID-DE-BLOQUE"
-         data-ad-format="auto"
-         data-full-width-responsive="true"></ins>
-    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-    -->
   </div>
 
 </div>
