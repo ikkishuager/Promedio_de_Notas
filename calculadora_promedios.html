@@ -317,7 +317,7 @@
 
   let count = 0;
 
-  function makeRow(name, nota, peso){
+  function makeRow(name, nota, porcentaje){
     count++;
     const row = document.createElement('div');
     row.className = 'row';
@@ -325,7 +325,7 @@
       <span class="num">${String(count).padStart(2,'0')}</span>
       <input type="text" class="name" placeholder="Evaluación ${count}" value="${name || ''}">
       <input type="number" class="nota" placeholder="0.0" step="0.1" min="0" value="${nota ?? ''}">
-      <input type="number" class="peso pct" placeholder="0" step="1" min="0" max="100" value="${peso ?? ''}">
+      <input type="number" class="porcentaje pct" placeholder="0" step="1" min="0" max="100" value="${porcentaje ?? ''}">
       <button class="del-btn" title="Eliminar">×</button>
     `;
     row.querySelector('.del-btn').addEventListener('click', () => {
@@ -348,8 +348,8 @@
   }
 
   function updateWeightStatus(){
-    const pesos = [...rowsEl.querySelectorAll('.peso')].map(i => parseFloat(i.value) || 0);
-    const suma = pesos.reduce((a,b) => a+b, 0);
+    const porcentajes = [...rowsEl.querySelectorAll('.porcentaje')].map(i => parseFloat(i.value) || 0);
+    const suma = porcentajes.reduce((a,b) => a+b, 0);
     weightStatus.textContent = `Suma de porcentajes: ${suma}%`;
     weightStatus.className = 'weight-status' + (suma === 100 ? ' ok' : (suma > 100 ? ' warn' : ''));
   }
@@ -362,18 +362,18 @@
       alert('Agrega al menos una evaluación.');
       return;
     }
-    let notas = [], pesos = [];
+    let notas = [], porcentajes = [];
     let valido = true;
 
     rows.forEach(row => {
       const nota = parseFloat(row.querySelector('.nota').value);
-      const peso = parseFloat(row.querySelector('.peso').value);
-      if(isNaN(nota) || isNaN(peso)){
+      const porcentaje = parseFloat(row.querySelector('.porcentaje').value);
+      if(isNaN(nota) || isNaN(porcentaje)){
         valido = false;
         return;
       }
       notas.push(nota);
-      pesos.push(peso);
+      porcentajes.push(porcentaje);
     });
 
     if(!valido){
@@ -381,23 +381,23 @@
       return;
     }
 
-    let sumaPesos = pesos.reduce((a,b) => a+b, 0);
+    let sumaporcentajes = porcentajes.reduce((a,b) => a+b, 0);
 
-    if(sumaPesos === 0){
+    if(sumaporcentajes === 0){
       alert('La suma de los porcentajes no puede ser 0%.');
       return;
     }
 
     // Si no suma 100, se normaliza proporcionalmente
-    let pesosFinales = pesos;
-    if(Math.abs(sumaPesos - 100) > 0.001){
-      const factor = 100 / sumaPesos;
-      pesosFinales = pesos.map(p => p * factor);
+    let porcentajesFinales = porcentajes;
+    if(Math.abs(sumaporcentajes - 100) > 0.001){
+      const factor = 100 / sumaporcentajes;
+      porcentajesFinales = porcentajes.map(p => p * factor);
     }
 
     let promedio = 0;
     notas.forEach((nota, i) => {
-      promedio += nota * (pesosFinales[i] / 100);
+      promedio += nota * (porcentajesFinales[i] / 100);
     });
 
     stampValue.textContent = promedio.toFixed(2);
